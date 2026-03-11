@@ -1,0 +1,255 @@
+# Kubernetes Layer 1 Monitoring Thresholds Configuration
+# This file defines warning and critical thresholds for Kubernetes components
+
+# API Server Monitoring
+api_server:
+  # Request latency thresholds (milliseconds)
+  latency_warning_ms: 500
+  latency_critical_ms: 1000
+  
+  # Error rate thresholds (percentage)
+  error_rate_warning: 1.0
+  error_rate_critical: 2.0
+  
+  # Response time thresholds for health checks (seconds)
+  health_check_warning_s: 2
+  health_check_critical_s: 5
+
+# etcd Health Monitoring
+etcd:
+  # Commit duration thresholds (milliseconds)
+  commit_duration_warning_ms: 25
+  commit_duration_critical_ms: 50
+  
+  # Database size thresholds (MB)
+  db_size_warning_mb: 2048
+  db_size_critical_mb: 4096
+  
+  # Leader change detection (count per hour)
+  leader_changes_warning: 3
+  leader_changes_critical: 10
+  
+  # fsync latency thresholds (milliseconds)
+  fsync_latency_warning_ms: 25
+  fsync_latency_critical_ms: 50
+
+# Scheduler Monitoring
+scheduler:
+  # Pending pods thresholds
+  pending_pods_warning: 5
+  pending_pods_critical: 10
+  
+  # Scheduling failure rate (percentage)
+  scheduling_failure_rate_warning: 2.0
+  scheduling_failure_rate_critical: 5.0
+  
+  # Scheduling latency (seconds)
+  scheduling_latency_warning_s: 2
+  scheduling_latency_critical_s: 5
+
+# Controller Manager Monitoring
+controller_manager:
+  # Controller sync errors (count per minute)
+  sync_errors_warning: 5
+  sync_errors_critical: 20
+  
+  # Work queue depth
+  work_queue_depth_warning: 100
+  work_queue_depth_critical: 500
+  
+  # Controller lag (seconds)
+  controller_lag_warning_s: 30
+  controller_lag_critical_s: 120
+
+# Certificate Monitoring
+certificates:
+  # Certificate expiration warning (days)
+  expiry_warning_days: 30
+  expiry_critical_days: 7
+  
+  # Certificate renewal threshold (days)
+  renewal_threshold_days: 60
+
+# Node Monitoring
+nodes:
+  # Node condition timeouts (seconds)
+  not_ready_warning_s: 300    # 5 minutes
+  not_ready_critical_s: 600   # 10 minutes
+  
+  # Memory pressure threshold
+  memory_pressure_warning: true
+  disk_pressure_warning: true
+  pid_pressure_warning: true
+  
+  # Resource usage thresholds (percentage)
+  cpu_usage_warning: 70
+  cpu_usage_critical: 90
+  memory_usage_warning: 80
+  memory_usage_critical: 95
+  
+  # Disk usage thresholds (percentage)
+  disk_usage_warning: 75
+  disk_usage_critical: 90
+
+# Kubelet Monitoring
+kubelet:
+  # Operation duration thresholds (seconds)
+  operation_duration_warning_s: 10
+  operation_duration_critical_s: 30
+  
+  # Sync error rate (errors per minute)
+  sync_errors_warning: 10
+  sync_errors_critical: 50
+  
+  # Pod lifecycle event thresholds
+  pod_start_duration_warning_s: 60
+  pod_start_duration_critical_s: 300
+
+# Container Runtime Monitoring
+container_runtime:
+  # Container creation time thresholds (seconds)
+  create_duration_warning_s: 10
+  create_duration_critical_s: 30
+  
+  # Image pull time thresholds (seconds)
+  image_pull_warning_s: 120
+  image_pull_critical_s: 600
+  
+  # Runtime operation errors (count per minute)
+  operation_errors_warning: 5
+  operation_errors_critical: 20
+
+# Pod Monitoring
+pods:
+  # Restart count thresholds
+  restart_count_warning: 5
+  restart_count_critical: 10
+  
+  # OOMKilled detection (enabled/disabled)
+  oom_detection_enabled: true
+  
+  # CrashLoopBackOff detection timeout (seconds)
+  crash_loop_timeout_s: 300
+  
+  # Container resource thresholds
+  cpu_throttling_warning: 10  # percentage of time throttled
+  cpu_throttling_critical: 25
+  
+  # Memory usage thresholds (percentage of limit)
+  memory_usage_warning: 80
+  memory_usage_critical: 95
+
+# Service Monitoring
+services:
+  # Endpoint availability
+  endpoint_unavailable_warning_s: 60
+  endpoint_unavailable_critical_s: 300
+  
+  # Service response time (milliseconds)
+  response_time_warning_ms: 1000
+  response_time_critical_ms: 5000
+
+# Storage Monitoring
+storage:
+  # PVC pending timeout (seconds)
+  pvc_pending_warning_s: 300
+  pvc_pending_critical_s: 600
+  
+  # PV failure detection
+  pv_failed_detection: true
+  
+  # Storage class availability
+  storage_class_unavailable_warning: true
+
+# Network Monitoring
+networking:
+  # DNS resolution timeout (seconds)
+  dns_resolution_warning_s: 5
+  dns_resolution_critical_s: 15
+  
+  # Service connectivity timeout (seconds)
+  connectivity_warning_s: 10
+  connectivity_critical_s: 30
+  
+  # Network policy validation
+  network_policy_validation: true
+
+# Workload Monitoring
+workloads:
+  # Deployment replica mismatch timeout (seconds)
+  deployment_replica_mismatch_s: 300
+  
+  # StatefulSet scaling timeout (seconds)
+  statefulset_scaling_timeout_s: 600
+  
+  # DaemonSet availability threshold (percentage)
+  daemonset_availability_warning: 90
+  daemonset_availability_critical: 75
+  
+  # Job completion timeout (seconds)
+  job_completion_warning_s: 3600   # 1 hour
+  job_completion_critical_s: 7200  # 2 hours
+
+# Alert Configuration
+alerting:
+  # Enable specific alert types
+  enable_api_server_alerts: true
+  enable_etcd_alerts: true
+  enable_scheduler_alerts: true
+  enable_controller_alerts: true
+  enable_certificate_alerts: true
+  enable_node_alerts: true
+  enable_pod_alerts: true
+  enable_storage_alerts: true
+  enable_network_alerts: true
+  enable_workload_alerts: true
+  
+  # Alert cooldown periods (minutes)
+  api_server_cooldown: 10
+  etcd_cooldown: 15
+  node_cooldown: 5
+  pod_cooldown: 5
+  general_cooldown: 15
+
+# Monitoring Intervals
+intervals:
+  # How often to run different checks (seconds)
+  api_server_check_interval: 30
+  etcd_check_interval: 60
+  node_check_interval: 30
+  pod_check_interval: 30
+  certificate_check_interval: 3600  # 1 hour
+  storage_check_interval: 60
+  network_check_interval: 60
+
+# Kubernetes API Settings
+kubernetes:
+  # API timeout settings (seconds)
+  api_timeout: 10
+  
+  # Retry settings
+  max_retries: 3
+  retry_delay_s: 2
+  
+  # Context and namespace settings
+  default_namespace: "default"
+  system_namespaces:
+    - "kube-system"
+    - "kube-public"
+    - "kube-node-lease"
+  
+  # Resource collection limits
+  max_pods_per_check: 1000
+  max_events_per_check: 500
+
+# Output Settings
+output:
+  # Verbosity levels
+  show_healthy_components: false
+  show_resource_usage: true
+  show_recommendations: true
+  
+  # JSON output settings
+  json_pretty_print: true
+  include_timestamps: true
+  include_metadata: true

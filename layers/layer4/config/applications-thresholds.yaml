@@ -1,0 +1,232 @@
+# Layer 4: Applications & Business Logic Configuration
+# Thresholds and settings for application and business logic monitoring
+
+# Microservices SLO/SLI Monitoring (Golden Signals)
+microservices:
+  # Enable/disable microservices monitoring
+  monitoring_enabled: true
+  
+  # Service discovery configuration
+  service_discovery:
+    namespaces: ["default", "apps", "microservices"]  # Namespaces to search for services
+    service_patterns: ["*-service", "*-svc", "*-app"] # Service naming patterns
+    exclude_namespaces: ["kube-system", "kube-public", "monitoring"]
+  
+  # Latency monitoring (SLI)
+  latency:
+    # Percentile thresholds in milliseconds
+    p95_warning_ms: 200          # p95 latency warning threshold
+    p95_critical_ms: 500         # p95 latency critical threshold
+    p99_warning_ms: 500          # p99 latency warning threshold (key SLO)
+    p99_critical_ms: 1000        # p99 latency critical threshold
+    
+    # Key transaction patterns for stricter monitoring
+    key_transactions:
+      - pattern: "/api/v1/orders.*"     # Order processing endpoints
+        p99_warning_ms: 300
+        p99_critical_ms: 500
+      - pattern: "/api/v1/payments.*"   # Payment endpoints
+        p99_warning_ms: 200
+        p99_critical_ms: 400
+      - pattern: "/api/v1/users/login"  # Authentication endpoint
+        p99_warning_ms: 150
+        p99_critical_ms: 300
+    
+    # Monitoring window for latency calculations
+    monitoring_window_minutes: 5      # Calculate percentiles over this window
+  
+  # Traffic monitoring (SLI)
+  traffic:
+    # Requests per second thresholds
+    rps_warning_threshold: 1000      # Warning if RPS exceeds this
+    rps_critical_threshold: 5000     # Critical if RPS exceeds this
+    rps_drop_warning_percent: 50     # Warning if RPS drops by this percentage
+    rps_drop_critical_percent: 80    # Critical if RPS drops by this percentage
+    
+    # Traffic monitoring window
+    monitoring_window_minutes: 5      # Monitor traffic over this window
+    baseline_window_minutes: 60       # Calculate baseline traffic over this window
+  
+  # Error rate monitoring (SLI)
+  errors:
+    # Error rate thresholds (SLO violation triggers)
+    error_rate_warning_percent: 0.5  # Warning if error rate > 0.5%
+    error_rate_critical_percent: 1.0 # Critical if error rate > 1% (key SLO)
+    
+    # Error rate monitoring window
+    monitoring_window_minutes: 5      # Error rate calculated over this window
+    
+    # HTTP status codes considered as errors
+    error_status_codes: [400, 401, 403, 404, 405, 422, 429, 500, 501, 502, 503, 504]
+    
+    # Critical error codes (immediate alerts)
+    critical_error_codes: [500, 502, 503, 504]
+  
+  # Saturation monitoring (SLI)
+  saturation:
+    # Thread pool utilization thresholds
+    thread_pool_warning_percent: 70   # Warning if thread pool > 70% utilized
+    thread_pool_critical_percent: 85  # Critical if thread pool > 85% utilized
+    
+    # Connection pool thresholds
+    connection_pool_warning_percent: 80   # Warning if connection pool > 80%
+    connection_pool_critical_percent: 90  # Critical if connection pool > 90%
+    
+    # Memory utilization thresholds
+    memory_warning_percent: 80        # Warning if memory usage > 80%
+    memory_critical_percent: 90       # Critical if memory usage > 90%
+    
+    # CPU utilization thresholds
+    cpu_warning_percent: 75           # Warning if CPU usage > 75%
+    cpu_critical_percent: 85          # Critical if CPU usage > 85%
+  
+  # Prometheus integration
+  prometheus:
+    endpoint: ""                        # Prometheus server endpoint (auto-discovered if empty)
+    timeout_seconds: 30                 # Query timeout
+    retry_attempts: 3                   # Number of retry attempts
+    
+    # Common endpoint patterns (for reference):
+    # "http://prometheus-server.monitoring.svc.cluster.local:80"     # Helm chart default
+    # "http://prometheus-server.monitoring:80"                       # Short DNS name
+    # "http://prometheus.monitoring:9090"                            # Alternative pattern
+    # "http://localhost:9090"                                        # Local development
+
+# Application & Pod Health Monitoring
+application_health:
+  # Enable/disable application health monitoring
+  monitoring_enabled: true
+  
+  # Pod discovery configuration
+  pod_discovery:
+    namespaces: ["default", "apps", "microservices"]
+    exclude_namespaces: ["kube-system", "kube-public", "monitoring"]
+    pod_patterns: ["*-app-*", "*-service-*", "*-worker-*"]
+    
+  # Readiness probe monitoring
+  readiness_probes:
+    # Alert if readiness probe fails (pod stops receiving traffic)
+    failure_warning_count: 1         # Warning after 1 failed probe
+    failure_critical_count: 3        # Critical after 3 consecutive failures
+    failure_duration_warning_minutes: 2   # Warning if failing for 2+ minutes
+    failure_duration_critical_minutes: 5  # Critical if failing for 5+ minutes
+  
+  # Liveness probe monitoring  
+  liveness_probes:
+    # Alert if liveness probe fails (pod will be restarted)
+    failure_warning_count: 1         # Warning after 1 failed probe
+    failure_critical_count: 2        # Critical after 2 consecutive failures
+    restart_warning_count: 1         # Warning after 1 restart
+    restart_critical_count: 3        # Critical after 3 restarts in window
+    restart_window_minutes: 30       # Monitor restarts within this window
+  
+  # CPU throttling monitoring
+  cpu_throttling:
+    # Alert if CPU is throttled > 25% of time period
+    warning_percent: 25              # Warning if throttled > 25% of time
+    critical_percent: 50             # Critical if throttled > 50% of time
+    monitoring_window_minutes: 10    # Monitor throttling over this window
+  
+  # Pod restart monitoring
+  pod_restarts:
+    warning_count: 2                 # Warning after 2 restarts
+    critical_count: 5                # Critical after 5 restarts  
+    monitoring_window_minutes: 60    # Count restarts in this window
+    
+    # Restart patterns that indicate problems
+    crash_loop_detection: true       # Detect CrashLoopBackOff patterns
+    oomkilled_detection: true        # Detect OOMKilled events
+    
+# Data Integrity Monitoring
+data_integrity:
+  # Enable/disable data integrity monitoring
+  monitoring_enabled: true
+  
+  # End-to-end latency monitoring
+  end_to_end_latency:
+    # Kafka produce to DB commit latency
+    kafka_to_db_warning_ms: 1000     # Warning if E2E latency > 1s
+    kafka_to_db_critical_ms: 5000    # Critical if E2E latency > 5s
+    
+    # API to database latency
+    api_to_db_warning_ms: 500        # Warning if API->DB latency > 500ms
+    api_to_db_critical_ms: 2000      # Critical if API->DB latency > 2s
+    
+    # Monitoring configuration
+    sample_rate_percent: 10          # Sample 10% of transactions for E2E tracking
+    monitoring_window_minutes: 5     # Calculate latencies over this window
+  
+  # Data consistency monitoring
+  data_consistency:
+    # Cross-replica consistency checks
+    replica_lag_warning_ms: 1000     # Warning if replica lag > 1s
+    replica_lag_critical_ms: 5000    # Critical if replica lag > 5s
+    
+    # Data discrepancy detection
+    discrepancy_check_interval_minutes: 15    # Check for discrepancies every 15 min
+    discrepancy_warning_threshold: 1          # Warning if any discrepancy detected
+    
+    # Order integrity checks (business logic example)
+    order_integrity_checks:
+      orphan_orders_warning: 1       # Warning if orders without customers found
+      incomplete_orders_warning: 5   # Warning if 5+ incomplete orders
+      order_timeout_minutes: 30      # Orders should complete within 30 minutes
+  
+  # Message processing monitoring
+  message_processing:
+    # Message acknowledgment vs processing verification
+    ack_without_processing_warning: 1     # Warning if messages ack'd but not processed
+    ack_without_processing_critical: 10   # Critical if 10+ messages ack'd but not processed
+    
+    # Processing timeout monitoring
+    processing_timeout_warning_minutes: 10    # Warning if processing takes > 10 min
+    processing_timeout_critical_minutes: 30   # Critical if processing takes > 30 min
+    
+    # Dead letter queue monitoring
+    dlq_message_warning_count: 1      # Warning if messages in dead letter queue
+    dlq_message_critical_count: 100   # Critical if 100+ messages in DLQ
+  
+  # Database replication monitoring
+  replication_monitoring:
+    # Citus shard replication lag
+    citus_lag_warning_ms: 1000       # Warning if Citus shard lag > 1s
+    citus_lag_critical_ms: 5000      # Critical if Citus shard lag > 5s
+    
+    # PostgreSQL replication lag
+    postgres_lag_warning_mb: 100     # Warning if replication lag > 100MB
+    postgres_lag_critical_mb: 500    # Critical if replication lag > 500MB
+    
+    # MongoDB replica set lag
+    mongodb_lag_warning_seconds: 10  # Warning if MongoDB replica lag > 10s
+    mongodb_lag_critical_seconds: 60 # Critical if MongoDB replica lag > 60s
+
+# Kubernetes integration settings
+kubernetes:
+  # kubectl command configuration
+  config_file: ""                    # Use default kubeconfig if empty
+  context: ""                        # Use current context if empty
+  
+  # API server settings
+  api_timeout_seconds: 30            # Kubernetes API timeout
+  api_retry_attempts: 3              # Number of API retry attempts
+  
+  # Resource monitoring
+  resource_quotas_enabled: true      # Monitor resource quotas
+  pvc_monitoring_enabled: true       # Monitor PVC usage
+  
+# Alerting configuration
+alerting:
+  # SLO violation alerting
+  slo_violation_cooldown_minutes: 10      # Cooldown between SLO violation alerts
+  
+  # Application health alerting
+  pod_health_cooldown_minutes: 5          # Cooldown between pod health alerts
+  
+  # Data integrity alerting  
+  data_integrity_cooldown_minutes: 15     # Cooldown between data integrity alerts
+  
+  # Alert severity mapping
+  severity_mapping:
+    slo_violations: "CRITICAL"             # SLO violations are always critical
+    pod_health_issues: "WARNING"           # Pod health issues start as warnings
+    data_discrepancies: "CRITICAL"         # Data discrepancies are critical

@@ -1,0 +1,218 @@
+# Layer 2: Core Infrastructure Services Configuration
+# Thresholds and settings for storage and network monitoring
+
+# Storage Sub-Layer Configuration
+storage:
+  # Ceph Cluster Monitoring
+  ceph:
+    # Enable/disable Ceph monitoring
+    health_check_enabled: true
+    
+    # Cluster health status thresholds
+    health_status_warning: "HEALTH_WARN"
+    health_status_critical: "HEALTH_ERR"
+    
+    # OSD (Object Storage Daemon) thresholds
+    osd_down_warning_count: 1
+    osd_down_critical_count: 2
+    osd_utilization_warning: 75  # percentage
+    osd_utilization_critical: 85  # percentage
+    
+    # Pool utilization thresholds
+    pool_utilization_warning: 70  # percentage
+    pool_utilization_critical: 85  # percentage
+    
+    # Cluster overall utilization
+    cluster_utilization_warning: 65  # percentage
+    cluster_utilization_critical: 80  # percentage
+    
+    # Performance thresholds
+    read_latency_warning_ms: 50
+    read_latency_critical_ms: 100
+    write_latency_warning_ms: 20
+    write_latency_critical_ms: 50
+    
+    # IOPS thresholds
+    read_iops_warning: 1000
+    read_iops_critical: 500
+    write_iops_warning: 800
+    write_iops_critical: 400
+    
+    # Placement groups
+    pg_inactive_warning_ratio: 5.0  # percentage
+    pg_inactive_critical_ratio: 10.0  # percentage
+    pg_degraded_warning_ratio: 2.0  # percentage
+    pg_degraded_critical_ratio: 5.0  # percentage
+
+  # MinIO Service Monitoring
+  minio:
+    # Enable/disable MinIO monitoring
+    service_check_enabled: true
+    
+    # API connectivity timeout
+    api_timeout_s: 10
+    
+    # Storage utilization thresholds
+    storage_utilization_warning: 65  # percentage
+    storage_utilization_critical: 80  # percentage
+    
+    # Performance thresholds
+    request_duration_warning_ms: 500
+    request_duration_critical_ms: 1000
+    
+    # Error rate thresholds
+    error_rate_warning: 1.0  # percentage
+    error_rate_critical: 5.0  # percentage
+    
+    # Replication monitoring
+    replication_check_enabled: true
+    replication_lag_warning_s: 300
+    replication_lag_critical_s: 900
+    
+    # Uptime monitoring
+    uptime_check_enabled: true
+
+  # Kubernetes Storage (Enhanced PV/PVC)
+  kubernetes_storage:
+    # PVC utilization thresholds
+    pvc_utilization_warning: 65  # percentage
+    pvc_utilization_critical: 80  # percentage
+    
+    # PVC provisioning timeouts
+    pvc_provisioning_warning_s: 300
+    pvc_provisioning_critical_s: 600
+    
+    # PV binding timeouts
+    pv_binding_warning_s: 120
+    pv_binding_critical_s: 300
+    
+    # Storage performance thresholds
+    storage_latency_warning_ms: 100
+    storage_latency_critical_ms: 500
+    storage_iops_warning: 500
+    storage_iops_critical: 1000
+    
+    # Volume attachment timeouts
+    volume_attach_timeout_warning_s: 60
+    volume_attach_timeout_critical_s: 300
+
+  # CSI Driver Monitoring
+  csi:
+    # Enable/disable CSI monitoring
+    driver_health_check_enabled: true
+    
+    # Volume operation timeouts
+    create_volume_timeout_warning_s: 120
+    create_volume_timeout_critical_s: 300
+    attach_volume_timeout_warning_s: 60
+    attach_volume_timeout_critical_s: 180
+    
+    # Error rate thresholds
+    operation_error_rate_warning: 2.0  # percentage
+    operation_error_rate_critical: 10.0  # percentage
+    
+    # Driver pod restart thresholds
+    driver_pod_restart_warning: 3
+    driver_pod_restart_critical: 10
+    
+    # Volume operation rate limits
+    volume_operations_per_minute_warning: 100
+    volume_operations_per_minute_critical: 500
+
+# Network Sub-Layer Configuration
+network:
+  # CoreDNS Monitoring
+  coredns:
+    # DNS resolution thresholds
+    dns_latency_warning_ms: 50
+    dns_latency_critical_ms: 200
+    
+    # Error rate thresholds
+    dns_error_rate_warning: 1.0  # percentage
+    dns_error_rate_critical: 5.0  # percentage
+    nxdomain_rate_warning: 2.0  # percentage
+    nxdomain_rate_critical: 10.0  # percentage
+    servfail_rate_warning: 1.0  # percentage
+    servfail_rate_critical: 5.0  # percentage
+    
+    # Cache performance thresholds
+    cache_hit_rate_warning: 80  # percentage
+    cache_hit_rate_critical: 60  # percentage
+    
+    # Query rate thresholds
+    queries_per_second_warning: 1000
+    queries_per_second_critical: 5000
+    
+    # Pod restart thresholds
+    coredns_pod_restart_warning: 2
+    coredns_pod_restart_critical: 5
+
+  # CNI Plugin Monitoring
+  cni:
+    # Network performance thresholds
+    packet_drop_rate_warning: 0.1  # percentage
+    packet_drop_rate_critical: 1.0  # percentage
+    retransmit_rate_warning: 1.0  # percentage
+    retransmit_rate_critical: 5.0  # percentage
+    
+    # Pod network setup timeouts
+    pod_network_setup_warning_s: 30
+    pod_network_setup_critical_s: 120
+    
+    # IP allocation failure rates
+    ip_allocation_failure_rate_warning: 1.0  # percentage
+    ip_allocation_failure_rate_critical: 5.0  # percentage
+    
+    # Network policy sync latency
+    policy_sync_latency_warning_s: 10
+    policy_sync_latency_critical_s: 60
+
+  # Ingress Controller Monitoring
+  ingress:
+    # Request latency thresholds (p99)
+    request_latency_p99_warning_ms: 500
+    request_latency_p99_critical_ms: 2000
+    request_latency_p95_warning_ms: 200
+    request_latency_p95_critical_ms: 1000
+    
+    # Error rate thresholds
+    http_5xx_rate_warning: 1.0  # percentage
+    http_5xx_rate_critical: 5.0  # percentage
+    http_4xx_rate_warning: 5.0  # percentage
+    http_4xx_rate_critical: 15.0  # percentage
+    
+    # Rate limiting thresholds
+    rate_limited_requests_warning: 10  # percentage
+    rate_limited_requests_critical: 25  # percentage
+    
+    # SSL certificate expiry
+    ssl_cert_expiry_warning_days: 30
+    ssl_cert_expiry_critical_days: 7
+    
+    # Backend connectivity
+    backend_connection_errors_warning: 2.0  # percentage
+    backend_connection_errors_critical: 10.0  # percentage
+    upstream_response_time_warning_ms: 1000
+    upstream_response_time_critical_ms: 5000
+
+# Endpoint Configuration
+endpoints:
+  # Prometheus endpoint for metrics collection
+  prometheus_endpoint: "http://localhost:9090"
+  
+  # MinIO API endpoints (can be auto-discovered)
+  minio_api_endpoints: []
+
+# Alert Configuration
+alerting:
+  # Enable alerts for each sub-layer
+  enable_storage_alerts: true
+  enable_network_alerts: true
+  
+  # Alert delivery settings
+  alert_cooldown_minutes: 15
+  max_alerts_per_hour: 10
+  
+  # Severity-based alert routing
+  critical_alert_channels: ["telegram", "zulip"]
+  warning_alert_channels: ["zulip"]

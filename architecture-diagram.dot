@@ -1,0 +1,109 @@
+digraph HealthMonitoringArchitecture {
+    // Graph settings
+    rankdir=TB;
+    bgcolor="#f8f9fa";
+    node [fontname="Arial", fontsize=10];
+    edge [fontname="Arial", fontsize=9];
+    
+    // Define node styles
+    node [shape=box, style=filled, fillcolor="#e3f2fd", color="#1976d2"];
+    
+    // VM/Bare Metal Nodes
+    subgraph cluster_vms {
+        label="Production Infrastructure";
+        style=filled;
+        fillcolor="#fff3e0";
+        color="#f57f17";
+        
+        VM1 [label="VM-REPLIKA-K8S-AK-PROD\n\n• Layer 0: Infrastructure\n• Layer 1: Kubernetes\n• Layer 2: Core Services\n• Layer 3: Middleware\n• Layer 4: Applications", fillcolor="#c8e6c9"];
+        VM2 [label="internal-ak-cluster\n\n• Layer 0: Infrastructure\n• Layer 1: Kubernetes\n• Layer 2: Core Services\n• Layer 3: Middleware\n• Layer 4: Applications", fillcolor="#c8e6c9"];
+        VM3 [label="PRODUCTION-AK-CLUSTER\n\n• Layer 0: Infrastructure\n• Layer 1: Kubernetes\n• Layer 2: Core Services\n• Layer 3: Middleware\n• Layer 4: Applications", fillcolor="#c8e6c9"];
+    }
+    
+    // Health Monitor Components on each VM
+    subgraph cluster_monitoring {
+        label="Health Monitoring Framework";
+        style=filled;
+        fillcolor="#f3e5f5";
+        color="#7b1fa2";
+        
+        HealthMonitor [label="health-monitor.sh\n\n• JSON Output\n• Silent Success\n• Problem Reporting", shape=ellipse, fillcolor="#ffcdd2"];
+        CronJob [label="Cron Job\n\n*/5 * * * *\nRun Health Check", shape=diamond, fillcolor="#fff9c4"];
+        LocalLog [label="Local JSON Log\n\n/var/log/health/\nhealth-status.json", shape=note, fillcolor="#e1f5fe"];
+    }
+    
+    // MinIO Storage
+    MinIO [label="MinIO Object Storage\n\nBucket: health-monitoring", shape=cylinder, fillcolor="#ffeb3b", color="#f57f17"];
+    
+    // Folder structure in MinIO
+    subgraph cluster_folders {
+        label="MinIO Bucket Structure";
+        style=filled;
+        fillcolor="#e8f5e8";
+        color="#388e3c";
+        
+        Folder1 [label="VM-REPLIKA-K8S-AK-PROD/\n\n2024-08-27_09-15-00.json\n2024-08-27_09-10-00.json\n...", shape=folder, fillcolor="#c8e6c9"];
+        Folder2 [label="internal-ak-cluster/\n\n2024-08-27_09-15-00.json\n2024-08-27_09-10-00.json\n...", shape=folder, fillcolor="#c8e6c9"];
+        Folder3 [label="PRODUCTION-AK-CLUSTER/\n\n2024-08-27_09-15-00.json\n2024-08-27_09-10-00.json\n...", shape=folder, fillcolor="#c8e6c9"];
+    }
+    
+    // Windows Management
+    subgraph cluster_windows {
+        label="Windows 11 Team Access";
+        style=filled;
+        fillcolor="#e3f2fd";
+        color="#1976d2";
+        
+        WindowsPC [label="Team Windows PC\n\nPowerShell Scripts\nHealth Dashboard", fillcolor="#bbdefb"];
+        Dashboard [label="Health Dashboard\n\n• Fleet Overview\n• Issue Alerts\n• Historical Trends", shape=component, fillcolor="#90caf9"];
+    }
+    
+    // Upload mechanism
+    UploadScript [label="Upload Script\n\nmc cp health.json\nminio/health-monitoring/\n{hostname}/", shape=hexagon, fillcolor="#ffcc80"];
+    
+    // Data flow edges
+    VM1 -> HealthMonitor [label="executes"];
+    VM2 -> HealthMonitor [label="executes"];
+    VM3 -> HealthMonitor [label="executes"];
+    
+    HealthMonitor -> LocalLog [label="writes"];
+    LocalLog -> UploadScript [label="triggers"];
+    
+    CronJob -> HealthMonitor [label="every 5 min", style=dashed];
+    
+    UploadScript -> MinIO [label="uploads JSON", color="#4caf50", penwidth=2];
+    
+    MinIO -> Folder1 [style=dotted];
+    MinIO -> Folder2 [style=dotted];
+    MinIO -> Folder3 [style=dotted];
+    
+    WindowsPC -> MinIO [label="downloads\nlatest status", color="#2196f3", penwidth=2];
+    WindowsPC -> Dashboard [label="displays"];
+    
+    // Network isolation indication
+    subgraph cluster_network {
+        label="Network Boundary";
+        style=filled;
+        fillcolor="#ffebee";
+        color="#d32f2f";
+        
+        NetworkBarrier [label="🚫 No Direct SSH/Network Access", shape=plaintext, fillcolor="transparent"];
+    }
+    
+    // Position network barrier between VMs and Windows
+    {rank=same; MinIO; NetworkBarrier;}
+    
+    // Legend
+    subgraph cluster_legend {
+        label="Health Monitoring Layers";
+        style=filled;
+        fillcolor="#f5f5f5";
+        color="#757575";
+        
+        L0 [label="Layer 0: Infrastructure\n(CPU, Memory, Disk, Network)", shape=plaintext];
+        L1 [label="Layer 1: Kubernetes\n(API Server, etcd, Nodes)", shape=plaintext];
+        L2 [label="Layer 2: Core Services\n(Ceph, CoreDNS, CSI)", shape=plaintext];
+        L3 [label="Layer 3: Middleware\n(Kafka, Redis, Citus)", shape=plaintext];
+        L4 [label="Layer 4: Applications\n(SLO/SLI, Pod Health)", shape=plaintext];
+    }
+}

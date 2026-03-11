@@ -1,0 +1,294 @@
+# Layer 3: Middleware & Application Runtimes Configuration
+# Thresholds and settings for middleware and application runtime monitoring
+
+# Kafka Cluster Monitoring
+kafka:
+  # Enable/disable Kafka monitoring
+  monitoring_enabled: true
+  
+  # Under-Replicated Partitions (URP) monitoring
+  urp_warning_count: 0                    # Any URP is a warning
+  urp_critical_count: 5                   # 5+ URP is critical
+  urp_warning_duration_minutes: 5         # URP must persist for 5+ minutes for alert
+  
+  # Offline Partitions monitoring
+  offline_partitions_critical_count: 1    # Any offline partition is critical
+  
+  # Consumer Group Lag monitoring
+  consumer_lag_warning_threshold: 1000    # Lag threshold for individual consumer
+  consumer_lag_critical_threshold: 10000  # Critical lag threshold
+  consumer_lag_growth_threshold: 1000     # Alert if lag grows by this amount
+  consumer_lag_check_interval_seconds: 300 # Check every 5 minutes
+  
+  # Broker Resource monitoring
+  broker_cpu_warning: 85                  # CPU utilization warning threshold (%)
+  broker_cpu_critical: 90                 # CPU utilization critical threshold (%)
+  broker_memory_warning: 85               # Memory utilization warning (%)
+  broker_memory_critical: 90              # Memory utilization critical (%)
+  broker_disk_warning: 80                 # Disk utilization warning (%)
+  broker_disk_critical: 90                # Disk utilization critical (%)
+  
+  # Request latency monitoring
+  produce_latency_warning_ms: 100         # Producer request latency warning
+  produce_latency_critical_ms: 500        # Producer request latency critical
+  fetch_latency_warning_ms: 50            # Consumer fetch latency warning
+  fetch_latency_critical_ms: 200          # Consumer fetch latency critical
+  
+  # Cluster health checks
+  min_isr_warning_ratio: 0.8              # Minimum in-sync replicas ratio
+  leader_election_timeout_ms: 30000       # Leader election timeout
+  
+  # Namespace and pod patterns for Kubernetes
+  kubernetes:
+    namespace: "kafka"                     # Default Kafka namespace
+    broker_pod_pattern: "kafka-*"         # Broker pod naming pattern
+    zookeeper_pod_pattern: "zookeeper-*"  # ZooKeeper pod pattern (if used)
+
+# Redis / Redis Dapr Monitoring
+redis:
+  # Enable/disable Redis monitoring
+  monitoring_enabled: true
+  
+  # Memory utilization monitoring
+  memory_utilization_warning: 85          # Memory usage warning threshold (%)
+  memory_utilization_critical: 90         # Memory usage critical threshold (%)
+  memory_fragmentation_warning: 1.5       # Memory fragmentation ratio warning
+  memory_fragmentation_critical: 2.0      # Memory fragmentation ratio critical
+  
+  # Eviction monitoring (cache thrashing detection)
+  eviction_rate_warning: 100              # Evictions per second warning
+  eviction_rate_critical: 500             # Evictions per second critical
+  eviction_spike_multiplier: 3            # Alert if evictions spike 3x normal
+  
+  # Performance monitoring
+  latency_warning_ms: 10                  # Operation latency warning (ms)
+  latency_critical_ms: 50                 # Operation latency critical (ms)
+  ops_per_second_min: 100                 # Minimum expected ops/sec
+  hit_ratio_warning: 0.8                  # Cache hit ratio warning threshold
+  
+  # Connection monitoring
+  connected_clients_warning: 1000         # Connected clients warning threshold
+  connected_clients_critical: 2000        # Connected clients critical threshold
+  blocked_clients_warning: 10             # Blocked clients warning threshold
+  
+  # Replication monitoring
+  replication_lag_warning_ms: 1000        # Replication lag warning (ms)
+  replication_lag_critical_ms: 5000       # Replication lag critical (ms)
+  master_link_status_check: true          # Check master-slave link status
+  
+  # Persistence monitoring
+  rdb_last_save_time_warning_hours: 24    # Warning if RDB older than 24h
+  rdb_last_save_time_critical_hours: 48   # Critical if RDB older than 48h
+  aof_rewrite_time_warning_seconds: 300   # AOF rewrite time warning
+  aof_rewrite_time_critical_seconds: 600  # AOF rewrite time critical
+  
+  # Kubernetes configuration
+  kubernetes:
+    namespace: "redis"                     # Default Redis namespace
+    redis_pod_pattern: "redis-*"          # Redis pod naming pattern
+    sentinel_pod_pattern: "redis-sentinel-*" # Sentinel pod pattern
+
+# Citus (PostgreSQL) Monitoring
+citus:
+  # Enable/disable Citus monitoring
+  monitoring_enabled: true
+  
+  # Replication lag monitoring
+  replication_lag_warning_ms: 5000        # Replication lag warning (ms)
+  replication_lag_critical_ms: 10000      # Replication lag critical (ms)
+  replication_lag_check_interval_seconds: 60 # Check interval
+  
+  # Connection pool monitoring
+  connection_pool_warning_percent: 80     # Connection pool usage warning (%)
+  connection_pool_critical_percent: 90    # Connection pool usage critical (%)
+  max_connections_warning_percent: 75     # Max connections warning (%)
+  max_connections_critical_percent: 85    # Max connections critical (%)
+  
+  # Query performance monitoring
+  slow_query_warning_ms: 5000            # Slow query warning threshold (ms)
+  slow_query_critical_ms: 10000          # Slow query critical threshold (ms)
+  slow_query_count_warning: 10           # Slow queries per minute warning
+  slow_query_count_critical: 25          # Slow queries per minute critical
+  
+  # Lock monitoring
+  lock_wait_warning_ms: 1000             # Lock wait time warning (ms)
+  lock_wait_critical_ms: 5000            # Lock wait time critical (ms)
+  deadlock_count_warning: 1              # Deadlock count per hour warning
+  deadlock_count_critical: 5             # Deadlock count per hour critical
+  
+  # Checkpoint monitoring
+  checkpoint_duration_warning_seconds: 300  # Checkpoint duration warning
+  checkpoint_duration_critical_seconds: 600 # Checkpoint duration critical
+  checkpoint_frequency_warning_minutes: 5   # Too frequent checkpoints warning
+  
+  # Database health
+  database_size_warning_gb: 100          # Database size warning (GB)
+  database_size_critical_gb: 200         # Database size critical (GB)
+  bloat_ratio_warning: 0.3               # Table bloat ratio warning
+  bloat_ratio_critical: 0.5              # Table bloat ratio critical
+  
+  # Kubernetes configuration
+  kubernetes:
+    namespace: "citus"                     # Default Citus namespace
+    coordinator_pod_pattern: "citus-coordinator-*" # Coordinator pod pattern
+    worker_pod_pattern: "citus-worker-*"  # Worker pod pattern
+
+# Keycloak Monitoring
+keycloak:
+  # Enable/disable Keycloak monitoring
+  monitoring_enabled: true
+  
+  # Authentication latency monitoring
+  login_latency_warning_ms: 2000         # Login response time warning (ms)
+  login_latency_critical_ms: 5000        # Login response time critical (ms)
+  token_exchange_latency_warning_ms: 1000 # Token exchange latency warning
+  token_exchange_latency_critical_ms: 3000 # Token exchange latency critical
+  
+  # Error rate monitoring
+  error_rate_warning_percent: 5.0        # 5xx error rate warning (%)
+  error_rate_critical_percent: 10.0      # 5xx error rate critical (%)
+  error_rate_window_minutes: 5           # Error rate calculation window
+  
+  # Failed authentication monitoring
+  failed_login_warning_count: 10         # Failed logins per minute warning
+  failed_login_critical_count: 50        # Failed logins per minute critical
+  failed_login_same_ip_warning: 5        # Failed logins from same IP warning
+  failed_login_same_ip_critical: 20      # Failed logins from same IP critical
+  
+  # Database connectivity monitoring
+  db_connection_timeout_warning_ms: 5000 # DB connection timeout warning
+  db_connection_timeout_critical_ms: 10000 # DB connection timeout critical
+  db_connection_pool_warning_percent: 80 # DB connection pool usage warning
+  db_connection_pool_critical_percent: 90 # DB connection pool usage critical
+  
+  # Session monitoring
+  active_sessions_warning: 10000         # Active sessions warning threshold
+  active_sessions_critical: 20000        # Active sessions critical threshold
+  session_timeout_warning_minutes: 30    # Session timeout warning
+  
+  # Memory and performance
+  memory_usage_warning_percent: 80       # Memory usage warning (%)
+  memory_usage_critical_percent: 90      # Memory usage critical (%)
+  gc_time_warning_percent: 10            # GC time percentage warning
+  gc_time_critical_percent: 20           # GC time percentage critical
+  
+  # Kubernetes configuration
+  kubernetes:
+    namespace: "keycloak"                  # Default Keycloak namespace
+    keycloak_pod_pattern: "keycloak-*"    # Keycloak pod pattern
+    database_pod_pattern: "keycloak-db-*" # Database pod pattern
+
+# Debezium / CDC Monitoring
+debezium:
+  # Enable/disable Debezium monitoring
+  monitoring_enabled: true
+  
+  # Connector status monitoring
+  connector_status_check_interval_seconds: 60 # Status check interval
+  connector_restart_warning_count: 3      # Connector restart warning count
+  connector_restart_critical_count: 10    # Connector restart critical count
+  
+  # Lag monitoring
+  lag_warning_ms: 30000                  # CDC lag warning threshold (30 seconds)
+  lag_critical_ms: 300000                # CDC lag critical threshold (5 minutes)
+  lag_measurement_window_minutes: 5      # Lag measurement window
+  
+  # Offset monitoring
+  offset_commit_interval_warning_ms: 60000 # Offset commit interval warning
+  offset_commit_interval_critical_ms: 300000 # Offset commit critical
+  offset_stale_warning_minutes: 10       # Stale offset warning (minutes)
+  offset_stale_critical_minutes: 30      # Stale offset critical (minutes)
+  
+  # Error monitoring
+  error_tolerance_count: 5               # Error tolerance before alerting
+  error_rate_warning_per_minute: 1       # Error rate warning (errors/min)
+  error_rate_critical_per_minute: 5      # Error rate critical (errors/min)
+  
+  # Throughput monitoring
+  throughput_warning_records_per_second: 100 # Throughput warning threshold
+  throughput_critical_records_per_second: 10 # Throughput critical threshold
+  
+  # Task monitoring
+  task_failure_warning_count: 1          # Task failure warning count
+  task_failure_critical_count: 3         # Task failure critical count
+  
+  # Kubernetes configuration
+  kubernetes:
+    namespace: "debezium"                  # Default Debezium namespace
+    connector_pod_pattern: "debezium-*"   # Connector pod pattern
+    kafka_connect_pod_pattern: "kafka-connect-*" # Kafka Connect pod pattern
+
+# Dapr Monitoring
+dapr:
+  # Enable/disable Dapr monitoring
+  monitoring_enabled: true
+  
+  # Sidecar health monitoring
+  sidecar_restart_warning_count: 3       # Sidecar restart warning count
+  sidecar_restart_critical_count: 10     # Sidecar restart critical count
+  sidecar_memory_warning_mb: 512         # Sidecar memory warning (MB)
+  sidecar_memory_critical_mb: 1024       # Sidecar memory critical (MB)
+  sidecar_cpu_warning_percent: 80        # Sidecar CPU warning (%)
+  sidecar_cpu_critical_percent: 90       # Sidecar CPU critical (%)
+  
+  # Component binding monitoring
+  component_binding_timeout_seconds: 30  # Component binding timeout
+  component_binding_retry_count: 3       # Component binding retry attempts
+  component_health_check_interval_seconds: 60 # Component health check interval
+  
+  # State store monitoring
+  state_store_latency_warning_ms: 100    # State store operation latency warning
+  state_store_latency_critical_ms: 500   # State store operation latency critical
+  state_store_error_rate_warning: 0.05   # State store error rate warning (5%)
+  state_store_error_rate_critical: 0.1   # State store error rate critical (10%)
+  
+  # Pub/Sub monitoring
+  pubsub_latency_warning_ms: 200         # Pub/Sub latency warning
+  pubsub_latency_critical_ms: 1000       # Pub/Sub latency critical
+  pubsub_message_backlog_warning: 1000   # Message backlog warning
+  pubsub_message_backlog_critical: 5000  # Message backlog critical
+  
+  # Actor performance monitoring
+  actor_invocation_latency_warning_ms: 500 # Actor invocation latency warning
+  actor_invocation_latency_critical_ms: 2000 # Actor invocation latency critical
+  actor_memory_warning_mb: 256           # Actor memory usage warning
+  actor_memory_critical_mb: 512          # Actor memory usage critical
+  
+  # Service invocation monitoring
+  service_invocation_timeout_warning_ms: 5000 # Service invocation timeout warning
+  service_invocation_timeout_critical_ms: 10000 # Service invocation timeout critical
+  service_invocation_error_rate_warning: 0.05 # Service invocation error rate warning
+  service_invocation_error_rate_critical: 0.1 # Service invocation error rate critical
+  
+  # Critical application monitoring
+  critical_applications: # List of critical applications to monitor more closely
+    - "order-service"
+    - "payment-service"
+    - "inventory-service"
+    - "user-service"
+  
+  # Kubernetes configuration
+  kubernetes:
+    dapr_system_namespace: "dapr-system"  # Dapr system namespace
+    sidecar_injector_pod_pattern: "dapr-sidecar-injector-*" # Sidecar injector pattern
+    operator_pod_pattern: "dapr-operator-*" # Dapr operator pattern
+    placement_pod_pattern: "dapr-placement-server-*" # Placement service pattern
+
+# Global settings for Layer 3
+global:
+  # Monitoring intervals
+  default_check_interval_seconds: 60     # Default monitoring interval
+  health_check_timeout_seconds: 30       # Health check timeout
+  
+  # Retry settings
+  default_retry_count: 3                 # Default retry attempts
+  retry_backoff_seconds: 5               # Retry backoff time
+  
+  # Alert settings
+  alert_cooldown_minutes: 15             # Alert cooldown period
+  alert_escalation_minutes: 60           # Alert escalation time
+  
+  # Kubernetes settings
+  kubectl_timeout_seconds: 30            # kubectl command timeout
+  pod_ready_timeout_seconds: 300         # Pod readiness timeout
+  service_discovery_timeout_seconds: 60  # Service discovery timeout

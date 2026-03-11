@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(lsb_release:*)",
+      "Bash(cat:*)",
+      "Bash(mkdir:*)",
+      "Bash(chmod:*)",
+      "Bash(./health-check.sh:*)",
+      "Bash(sudo dpkg:*)",
+      "Bash(sudo:*)",
+      "mcp__serena__list_dir",
+      "Read(//home/manage/**)",
+      "mcp__serena__check_onboarding_performed",
+      "mcp__serena__read_memory",
+      "mcp__serena__get_symbols_overview",
+      "mcp__serena__find_symbol",
+      "mcp__serena__search_for_pattern"
+    ],
+    "deny": []
+  }
+}
